@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package connection;
+
+option go_package = "./pb";
+option java_multiple_files = true;
+option java_package = "com.container.audit.proto";
+option java_outer_classname = "ConnectionProto";
+
+service ConnectionAuditService {
+  rpc ReportConnection(ConnectionRequest) returns (ConnectionResponse) {}
+  rpc StreamConnections(stream ConnectionRequest) returns (stream ConnectionResponse) {}
+  rpc BatchReport(BatchConnectionRequest) returns (BatchConnectionResponse) {}
+}
+
+message BatchConnectionRequest {
+  repeated ConnectionRequest connections = 1;
+}
+
+message BatchConnectionResponse {
+  bool allowed = 1;
+  string message = 2;
+  uint64 received_at = 3;
+  bool overload = 4;
+  int32 suggested_rate = 5;
+  repeated BlockInstruction blocks = 6;
+}
+
+message ConnectionRequest {
+  string container_id = 1;
+  string container_name = 2;
+  string src_ip = 3;
+  uint32 src_port = 4;
+  string dest_ip = 5;
+  uint32 dest_port = 6;
+  uint64 timestamp = 7;
+  string protocol = 8;
+  uint32 pid = 9;
+  string comm = 10;
+  string probe_id = 11;
+}
+
+message ConnectionResponse {
+  bool allowed = 1;
+  string message = 2;
+  uint64 received_at = 3;
+  bool overload = 4;
+  int32 suggested_rate = 5;
+  BlockInstruction block = 6;
+}
+
+message BlockInstruction {
+  string instruction_id = 1;
+  string container_id = 2;
+  string dest_ip = 3;
+  uint32 dest_port = 4;
+  string protocol = 5;
+  string action = 6;
+  int64 expire_at = 7;
+  string reason = 8;
+}
+
+message BlockResult {
+  string instruction_id = 1;
+  bool success = 2;
+  string message = 3;
+  uint64 executed_at = 4;
+}

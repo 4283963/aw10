@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: container-audit
+  datasource:
+    url: jdbc:h2:mem:auditdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.batch_size: 500
+        order_inserts: true
+        order_updates: true
+        jdbc.time_zone: UTC
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+grpc:
+  server:
+    port: 50051
+    max-inbound-message-size: 4194304
+    max-inbound-metadata-size: 65536
+    keep-alive-time: 30s
+    keep-alive-timeout: 10s
+    permit-keep-alive-without-calls: true
+    max-connection-idle: 5m
+    max-connection-age: 30m
+    max-connection-age-grace: 1m
+    flow-control-window: 32768
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.container.audit: INFO
+    net.devh: WARN
+
+audit:
+  queue:
+    capacity: 10000
+    batch-size: 500
+    flush-interval-ms: 500
+    overflow-policy: drop_oldest
+  whitelist:
+    cache-ttl-seconds: 60
